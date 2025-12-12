@@ -1,0 +1,27 @@
+# Environment
+.env
+venv/
+.venv/
+chive_venv/
+__pycache__/
+*.pyc
+
+# Data (too large for git)
+data/raw_images/
+data/train/
+data/val/
+data/test/
+
+# Models (too large for git)
+models/*.pt
+models/*.onnx
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+
+
