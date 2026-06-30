@@ -11,10 +11,11 @@ This project uses YOLOv8 object detection to identify inconsistent or irregular 
 ```
 chive_image_recognition/
 ├── src/
-│   ├── scraper.py       # Reddit data collection
-│   ├── preprocess.py    # Image preprocessing
-│   ├── train.py         # Model training
-│   └── predict.py       # Inference on new images
+│   ├── scraper.py         # Reddit data collection (optional, may have API restrictions)
+│   ├── organize_images.py # Organize manually downloaded images
+│   ├── preprocess.py      # Image preprocessing
+│   ├── train.py           # Model training
+│   └── predict.py         # Inference on new images
 ├── data/
 │   ├── raw_images/      # Original downloads
 │   ├── annotated/       # Labeled data
@@ -33,9 +34,7 @@ chive_image_recognition/
    ```
    Or with pip: `pip install uv`
 
-2. Create a Reddit API application at https://www.reddit.com/prefs/apps
-3. Copy `.env.example` to `.env` and fill in your credentials
-4. Create virtual environment and install dependencies:
+2. Create virtual environment and install dependencies:
 
 ```bash
 # Create virtual environment
@@ -57,23 +56,52 @@ uv sync
 
 ## Usage
 
-### 1. Scrape Reddit Data
+### 1. Download Images
 
+**Option A: Manual Download (Recommended)**
+1. Manually download images from u/F1exican's Reddit posts
+2. Save them to a folder (e.g., `~/Downloads/chive_images`)
+3. Organize them into the project:
+
+```bash
+python src/organize_images.py --source ~/Downloads/chive_images
+```
+
+**Option B: Reddit API Scraper (May have restrictions)**
 ```bash
 python src/scraper.py
 ```
+Note: Reddit API may have rate limits or restrictions. Manual download is recommended.
 
-### 2. Annotate Images
+### 2. Preprocess Images
 
-Use LabelImg or Roboflow to annotate images in `data/raw_images/`, save labels to `data/annotated/labels/`
+```bash
+python src/preprocess.py --preprocess
+```
 
-### 3. Train Model
+This resizes images to a consistent size and prepares them for annotation.
+
+### 3. Annotate Images
+
+Use LabelImg or Roboflow to annotate images in `data/annotated/images/`, save labels (YOLO format) to `data/annotated/labels/`
+
+**Labeling Guidelines:**
+- Class 0: `regular_cut` - Properly sized, consistent chive pieces
+- Class 1: `irregular_cut` - Inconsistent, too large, or improperly cut pieces
+
+After annotating, split the dataset:
+```bash
+python src/preprocess.py --split
+python src/preprocess.py --yaml
+```
+
+### 4. Train Model
 
 ```bash
 python src/train.py
 ```
 
-### 4. Run Inference
+### 5. Run Inference
 
 ```bash
 python src/predict.py --image path/to/image.jpg
